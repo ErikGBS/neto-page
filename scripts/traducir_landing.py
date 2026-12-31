@@ -20,12 +20,12 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 T = [
     # cabecera y SEO
     ('Y Altoque · Tu dinero, bajo control', 'Y Altoque · Your money, under control', 'Y Altoque · Seu dinheiro, sob controle'),
-    ('Y Altoque: registra tus gastos por WhatsApp (texto o foto), deja que la IA los categorice y míralo todo en un dashboard. Multimoneda y en español, inglés y portugués. Gratis.',
-     'Y Altoque: track your expenses on WhatsApp (text or photo), let AI categorize them and see everything in one dashboard. Multi-currency, in Spanish, English and Portuguese. Free.',
-     'Y Altoque: registre seus gastos pelo WhatsApp (texto ou foto), deixe a IA categorizar tudo e acompanhe em um dashboard. Multimoeda e em português, espanhol e inglês. Grátis.'),
-    ('Y Altoque: registra tus gastos por WhatsApp (texto o foto) y la IA los categoriza en un dashboard. Gratis, multimoneda y multilingüe.',
-     'Y Altoque: track your expenses on WhatsApp (text or photo) and AI categorizes them in a dashboard. Free, multi-currency and multilingual.',
-     'Y Altoque: registre seus gastos pelo WhatsApp (texto ou foto) e a IA categoriza tudo em um dashboard. Grátis, multimoeda e multilíngue.'),
+    ('Y Altoque: registra tus gastos por WhatsApp (texto o foto), deja que la IA los categorice y míralo todo en un dashboard. Multimoneda y en español, inglés y portugués. La app es gratis.',
+     'Y Altoque: track your expenses on WhatsApp (text or photo), let AI categorize them and see everything in one dashboard. Multi-currency, in Spanish, English and Portuguese. The app is free.',
+     'Y Altoque: registre seus gastos pelo WhatsApp (texto ou foto), deixe a IA categorizar tudo e acompanhe em um dashboard. Multimoeda e em português, espanhol e inglês. O app é grátis.'),
+    ('Y Altoque: registra tus gastos por WhatsApp (texto o foto) y la IA los categoriza en un dashboard. App gratis, multimoneda y multilingüe.',
+     'Y Altoque: track your expenses on WhatsApp (text or photo) and AI categorizes them in a dashboard. Free app, multi-currency and multilingual.',
+     'Y Altoque: registre seus gastos pelo WhatsApp (texto ou foto) e a IA categoriza tudo em um dashboard. App grátis, multimoeda e multilíngue.'),
     ('"Logo de Y Altoque"', '"Y Altoque logo"', '"Logo do Y Altoque"'),
 
     # navegación
@@ -40,9 +40,9 @@ T = [
 
     # 1. despegue
     ('Tu dinero,<br>bajo control.', 'Your money,<br><span class="ajusta">under control.</span>', 'Seu dinheiro,<br>sob controle.'),
-    ('Mándale tus gastos por WhatsApp, en texto o con la foto de la boleta. La IA los ordena y tú ves tu mes completo, gratis.',
-     'Send your expenses on WhatsApp, as text or a photo of the receipt. AI sorts them out and you see your whole month, free.',
-     'Mande seus gastos pelo WhatsApp, em texto ou com a foto do comprovante. A IA organiza tudo e você vê o mês inteiro, grátis.'),
+    ('Mándale tus gastos por WhatsApp, en texto o con la foto de la boleta. La IA los ordena y tú ves tu mes completo en la app, que es gratis.',
+     'Send your expenses on WhatsApp, as text or a photo of the receipt. AI sorts them out and you see your whole month in the app, which is free.',
+     'Mande seus gastos pelo WhatsApp, em texto ou com a foto do comprovante. A IA organiza tudo e você vê o mês inteiro no app, que é grátis.'),
     ('>Descargar para iPhone<', '>Download for iPhone<', '>Baixar para iPhone<'),
     ('>Descargar para Android<', '>Download for Android<', '>Baixar para Android<'),
     ('¿Ya tienes cuenta? <a class="lnk" href="/app/">Inicia sesión</a>. Funciona con Yape, Plin y todos los bancos.',
@@ -179,7 +179,7 @@ T = [
     ('Resumen de negocio y gastos deducibles', 'Business summary and deductible expenses', 'Resumo do negócio e despesas dedutíveis'),
     ('Gastos fijos, cuentas por cobrar e historial completo', 'Fixed expenses, receivables and full history', 'Despesas fixas, contas a receber e histórico completo'),
     ('Multimoneda, en español, inglés y portugués', 'Multi-currency, in Spanish, English and Portuguese', 'Multimoeda, em espanhol, inglês e português'),
-    ('10 mensajes gratis con el asistente de WhatsApp al vincularlo', '10 free messages with the WhatsApp assistant when you link it', '10 mensagens grátis com o assistente do WhatsApp ao vincular'),
+    ('3 mensajes de prueba con el asistente de WhatsApp, una sola vez', '3 trial messages with the WhatsApp assistant, one time only', '3 mensagens de teste com o assistente do WhatsApp, uma única vez'),
     ('>Descargar gratis<', '>Download for free<', '>Baixar grátis<'),
     ('Pro, el asistente en tu WhatsApp', 'Pro, the assistant in your WhatsApp', 'Pro, o assistente no seu WhatsApp'),
     ('>al mes, por Yape<', '>a month, via Yape<', '>por mês, via Yape<'),

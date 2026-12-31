@@ -3436,6 +3436,27 @@ function pintarWhatsApp(st){
     }
   };
 }
+// Qué se dice del cupo de WhatsApp. `wa_limit` en 0 sirve igual para "sin tope"
+// que para "bloqueado": solo `wa_status` los distingue. Si no viene (backend
+// anterior, vínculo sin leer o alguien que nunca vinculó) no se afirma nada.
+function waQuota(p){
+  const num = (v) => Number.isFinite(Number(v)) ? Number(v) : null;
+  const used = num(p.wa_used), limit = num(p.wa_limit) || 0, status = p.wa_status;
+  if (status === "blocked")
+    return { ratio: null, text: "Tu prueba de WhatsApp terminó.", short: "Tu prueba de WhatsApp terminó" };
+  if (limit > 0 && used !== null){
+    const count = `${used} de ${limit} mensajes`;
+    return { ratio: Math.min(1, used / limit),
+      text: status === "trial" ? `${count} de prueba.`
+        : p.is_pro ? `${count} de WhatsApp este mes. Se reinician el 1 del próximo mes.`
+        : `${count} de WhatsApp.`,
+      short: status === "trial" ? `${count} de prueba` : count };
+  }
+  const noLimit = !limit && (status === "unlimited" || status === "pro");
+  return { ratio: null, short: "",
+    text: !noLimit ? "" : used !== null ? `${used} mensajes de WhatsApp este mes, sin tope.`
+      : "Mensajes de WhatsApp sin tope." };
+}
 async function cargarPlan(){
   try{
     plan = await api("/billing/plan");
@@ -3444,31 +3465,17 @@ async function cargarPlan(){
     return;
   }
   const { is_pro, renews_at, pending_payment } = plan;
-  // Los contadores pueden no venir (un backend anterior a este cambio, o una
-  // respuesta a medias). Sin número no se inventa uno: se omite la frase, que
-  // es mejor que escribir "undefined mensajes".
-  const num = (v) => Number.isFinite(Number(v)) ? Number(v) : null;
-  const usados = num(plan.wa_used);
-  const tope = num(plan.wa_limit) || 0;
-  // tope en 0 significa que el cupo todavía no está encendido: no tiene
-  // sentido mostrar una barra contra un límite que no existe.
-  const hayTope = tope > 0 && usados !== null;
+  const quota = waQuota(plan);
   const base = (plan.plans || [])[0];   // el plan más barato, para el botón
-  const usado = hayTope ? Math.min(usados, tope) : usados;
-  const lleno = hayTope && usados >= tope;
   $("estado").innerHTML = `
     <div class="estado">
       <span class="plan ${is_pro ? "pro" : ""}">${is_pro ? "Pro" : "Gratis"}</span>
       ${is_pro && renews_at ? `<span class="chip ok">activo hasta el ${fecha(renews_at)}</span>` : ""}
       ${!is_pro && pending_payment ? `<span class="chip wait">pago en revisión</span>` : ""}
     </div>
-    ${hayTope
-      ? `<div class="barra ${lleno ? "full" : ""}"><i style="width:${Math.round(usado/tope*100)}%"></i></div>
-         <p class="muted">${usados} de ${tope} mensajes de WhatsApp este mes.
-         Se reinician el 1 del próximo mes.</p>`
-      : usados !== null
-        ? `<p class="muted">${usados} mensajes de WhatsApp este mes, sin tope.</p>`
-        : `<p class="muted">Mensajes de WhatsApp sin tope.</p>`}
+    ${quota.ratio !== null
+      ? `<div class="barra ${quota.ratio >= 1 ? "full" : ""}"><i style="width:${Math.round(quota.ratio*100)}%"></i></div>` : ""}
+    ${quota.text ? `<p class="muted">${quota.text}</p>` : ""}
     ${!is_pro && pending_payment
       ? `<div class="aviso">Ya recibimos tu comprobante y lo estamos revisando.
          Te avisamos por WhatsApp apenas quede activo.</div>`
@@ -3484,15 +3491,12 @@ async function cargarPlan(){
 function pintarMini(){
   if (!plan) return;
   const { is_pro, renews_at, pending_payment } = plan;
-  const num = (v) => Number.isFinite(Number(v)) ? Number(v) : null;
-  const usados = num(plan.wa_used), tope = num(plan.wa_limit) || 0;
   $("miniPlan").textContent = is_pro ? "Pro" : "Gratis";
   $("miniPlan").classList.toggle("pro", !!is_pro);
   $("miniSub").textContent = is_pro
     ? (renews_at ? "hasta el " + fecha(renews_at) : "activo")
     : pending_payment ? "pago en revisión"
-    : (tope > 0 && usados !== null) ? `${usados} de ${tope} mensajes`
-    : "la app, completa y gratis";
+    : waQuota(plan).short || "la app, completa y gratis";
   // El botón de la cabecera solo tiene sentido para quien puede comprar algo.
   $("ctaPro").style.display = (is_pro || pending_payment) ? "none" : "";
   // Precios y topes salen del backend: viven en variables de entorno y no
@@ -3507,9 +3511,11 @@ function pintarMini(){
 async function cargarPro(){
   if (plan && plan.is_pro){
     const tope = Number(plan.wa_limit) || 0;
+    const includedMessages = tope ? `${tope} mensajes al mes`
+      : ["pro", "unlimited"].includes(plan.wa_status) ? "Mensajes sin tope" : "Mensajes";
     $("pro").innerHTML = `<div class="logro"><img class="astro" src="astronauta.webp" width="320" height="334" alt="" aria-hidden="true"><div>
       <p class="plan pro">Pro activo</p>
-      <p>${tope ? `${tope} mensajes al mes` : "Mensajes sin tope"} con el asistente de WhatsApp${plan.renews_at ? ` hasta el ${fecha(plan.renews_at)}` : ""}.</p>
+      <p><span>${includedMessages}</span> con el asistente de WhatsApp${plan.renews_at ? ` hasta el ${fecha(plan.renews_at)}` : ""}.</p>
       <p class="muted">¡Gracias por apoyar Y Altoque!</p></div></div>`;
     return;
   }
@@ -8490,7 +8496,7 @@ function chipsPlan(f){
   else chips.push(`<span class="badge cerrada">Free</span>`);
   // La prueba se enseña además del plan, nunca en su lugar: quien paga dentro
   // de su prueba es Pro, y es lo que hay que ver.
-  if (cupo.en_prueba) chips.push(`<span class="badge ok">En prueba</span>`);
+  if (cupo.en_prueba && cupo.wa_status !== "blocked") chips.push(`<span class="badge ok">En prueba</span>`);
   const corto = USO[uso.cohort];
   if (corto) chips.push(`<span class="badge ${
     DORMIDAS.includes(uso.cohort) || uso.cohort === "nunca" ? "never" : "cerrada"
@@ -8543,12 +8549,19 @@ function bloqueCupo(q){
   if (!q) return "";
   const dias = q.trial_ends_at
     ? Math.ceil((new Date(q.trial_ends_at) - Date.now()) / 86400000) : null;
+  // Quien gastó sus mensajes sigue dentro de los 30 días, pero ya no tiene prueba.
+  const blocked = q.wa_status === "blocked", inTrial = q.en_prueba && !blocked && dias > 0;
+  // Sin `wa_status` no se sabe si un cupo vacío es "sin tope" o "bloqueado".
+  const note = blocked ? "Bloqueado: la prueba terminó y no tiene Pro."
+    : q.tope || !["pro", "unlimited"].includes(q.wa_status) ? ""
+    : q.muro === false ? "Sin tope: el cupo está apagado." : "Sin tope.";
+  const footer = note && `<div class="muted" style="font-size:.73rem;margin-top:6px">${note}</div>`;
   if (!q.tope){
     return `<div class="fgrupo">
       <h4>Mensajes de WhatsApp</h4>
       ${dato("Este mes", fmtEs(q.usados_mes || 0))}
-      ${q.en_prueba && dias > 0 ? dato("Prueba", "le quedan " + dias + " d", true) : ""}
-      <div class="muted" style="font-size:.73rem;margin-top:6px">Sin tope: el cupo está apagado.</div>
+      ${inTrial ? dato("Prueba", "le quedan " + dias + " d", true) : ""}
+      ${footer}
     </div>`;
   }
   const parte = Math.min(1, (q.usados_mes || 0) / q.tope);
@@ -8560,7 +8573,8 @@ function bloqueCupo(q){
       <div class="pies"><span>${fmtEs(q.usados_mes || 0)} usados</span><span>${
         fmtEs(q.tope)} ${q.en_prueba ? "de la prueba" : "este mes"}</span></div>
     </div>
-    ${q.en_prueba && dias > 0 ? dato("La prueba termina en", dias + " d", true) : ""}
+    ${inTrial ? dato("La prueba termina en", dias + " d", true) : ""}
+    ${footer}
   </div>`;
 }
 
