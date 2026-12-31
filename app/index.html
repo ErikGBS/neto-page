@@ -3388,7 +3388,7 @@ function pintarWhatsApp(st){
   if (st.linked){
     caja.innerHTML = `<div class="estado"><span class="chip ok">vinculado</span>
         <span class="muted">número terminado en ${esc(st.phone || "")}</span></div>
-      <p class="muted">Escríbele al asistente y tus gastos quedan anotados aquí.</p>
+      <p class="muted">Tu número está vinculado al asistente de WhatsApp.</p>
       <div class="acciones"><button id="waQuitar">Desvincular</button></div>`;
     $("waQuitar").onclick = async () => {
       $("waQuitar").disabled = true;

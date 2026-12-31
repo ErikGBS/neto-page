@@ -263,7 +263,7 @@ const TXT = {
 "un año": ["one year", "um ano"],
 "cada mes": ["every month", "todo mês"],
 "Con tu WhatsApp vinculado registras tu plata desde el chat y le mandas fotos de vouchers.": ["With your WhatsApp linked you log your money from the chat and send it receipt photos.", "Com seu WhatsApp vinculado, você registra seu dinheiro pelo chat e manda fotos de comprovantes."],
-"Escríbele al asistente y tus gastos quedan anotados aquí.": ["Message the assistant and your spending gets logged here.", "Escreva para o assistente e seus gastos ficam registrados aqui."],
+"Tu número está vinculado al asistente de WhatsApp.": ["Your number is linked to the WhatsApp assistant.", "Seu número está vinculado ao assistente do WhatsApp."],
 "Tu número de WhatsApp": ["Your WhatsApp number", "Seu número de WhatsApp"],
 "Tu número de WhatsApp, sin el código de país": ["Your WhatsApp number, without the country code", "Seu número de WhatsApp, sem o código do país"],
 "Sin el código de país": ["Without the country code", "Sem o código do país"],
